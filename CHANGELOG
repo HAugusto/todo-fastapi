@@ -1,0 +1,62 @@
+# Changelog
+
+Todas as versões deste projeto seguem o padrão [SemVer 2.0.0 (Versionamento Semântico)](https://semver.org/lang/pt-BR/).
+
+Os tipos de alterações são classificados da seguinte forma:
+
+- **Added** para novas funcionalidades
+- **Changed** para alterações em funcionalidades existentes
+- **Deprecated** para funcionalidades que serão removidas nas próximas versões
+- **Removed** para funcionalidades removidas
+- **Fixed** para correções de bugs
+- **Security** para correções/melhorias de segurança
+
+## [0.1.0] - 2025-01-15
+
+Versão inicial do módulo de Listas
+
+### Added
+
+- Modelo base `ListBase` com campos principais:
+  - `title` (máx. 64 caracteres, indexado)
+  - `items` (contador de itens, default 0, indexado)
+- Modelo de tabela `List` (herda de ListBase) com campos de auditoria:
+  - `id`: UUID v4 como chave primária
+  - `createdAt`: data de criação automática
+  - `updatedAt`: data de atualização (opcional)
+- Schemas Pydantic/SQLModel para API:
+  - `ListCreate` → usado na criação
+  - `ListUpdate` → preparado para futuras atualizações (ainda vazio)
+  - `ListRead` → resposta da API com:
+    - Serialização correta de `uuid.UUID` → string
+    - Configuração `from_attributes=True` para compatibilidade com ORM
+- Router FastAPI completo para o recurso Lists:
+  - Prefixo: `/lists`
+  - Tags OpenAPI: `lists`
+  - Resposta padrão 404: "List not found"
+- Endpoints implementados:
+  - `POST /lists/`  
+    → Cria nova lista  
+    → Status 201 Created  
+    → Retorna objeto completo (ListRead)
+  - `GET /lists/`  
+    → Lista todas as listas existentes  
+    → Retorna array de ListRead
+  - `GET /lists/{id}`  
+    → Busca lista por UUID  
+    → Retorna ListRead ou 404 Not Found
+- Implementação inicial de armazenamento em memória:
+  - Lista estática `fake_lists` (list[dict]) para desenvolvimento/prototipagem
+- Serialização JSON consistente em todas as respostas
+- Tratamento básico de UUID na rota de detalhes (conversão automática via path parameter)
+
+### Notes / Limitações conhecidas da v0.1.0
+
+- Armazenamento **não persistente** (apenas memória volátil)
+- Ausência completa de autenticação/autorização
+- Sem validação de unicidade do título (permite duplicatas)
+- Contador `items` é apenas um campo estático (sem relação real com itens)
+- `ListUpdate` criado mas ainda sem campos nem implementação
+- Sem tratamento de concorrência (race conditions possíveis)
+- Sem paginação, ordenação ou filtros na listagem
+- Sem testes automatizados implementados
